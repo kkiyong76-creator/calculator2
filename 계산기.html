@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공학용 계산기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .calculator {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .display {
+            background: #333;
+            color: #fff;
+            font-size: 2em;
+            padding: 20px;
+            text-align: right;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .number, .decimal {
+            background: #505050;
+            color: #fff;
+        }
+
+        .number:hover, .decimal:hover {
+            background: #606060;
+        }
+
+        .operator {
+            background: #1e3a8a;
+            color: #fff;
+        }
+
+        .operator:hover {
+            background: #2563eb;
+        }
+
+        .function {
+            background: #059669;
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .function:hover {
+            background: #10b981;
+        }
+
+        .clear {
+            background: #d4d4d2;
+            color: #000;
+        }
+
+        .clear:hover {
+            background: #e4e4e2;
+        }
+
+        .equals {
+            background: #1e3a8a;
+            color: #fff;
+        }
+
+        .equals:hover {
+            background: #2563eb;
+        }
+
+        .history-panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 300px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-history {
+            background: #ef4444;
+            color: #fff;
+            padding: 5px 10px;
+            font-size: 0.8em;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .clear-history:hover {
+            background: #dc2626;
+        }
+
+        .history-item {
+            background: #f3f4f6;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #ff6b35;
+        }
+
+        .history-expression {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .history-result {
+            color: #000;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .no-history {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        .mode-toggle {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .mode-btn.active {
+            background: #1e3a8a;
+        }
+
+        .scientific-buttons {
+            display: none;
+        }
+
+        .scientific-buttons.active {
+            display: contents;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="calculator">
+            <div class="mode-toggle">
+                <button class="mode-btn active" onclick="toggleMode('basic')">기본</button>
+                <button class="mode-btn" onclick="toggleMode('scientific')">공학용</button>
+            </div>
+            <div class="display" id="display">0</div>
+            <div class="buttons">
+                <button class="clear" onclick="clearDisplay()">C</button>
+                <button class="operator" onclick="deleteChar()">⌫</button>
+                <button class="operator" onclick="appendOperator('/')">/</button>
+                <button class="operator" onclick="appendOperator('*')">×</button>
+                <button class="function" onclick="appendFunction('Math.sqrt(')">√</button>
+                
+                <div class="scientific-buttons" id="scientificButtons">
+                    <button class="function" onclick="appendFunction('Math.sin(')">sin</button>
+                    <button class="function" onclick="appendFunction('Math.cos(')">cos</button>
+                    <button class="function" onclick="appendFunction('Math.tan(')">tan</button>
+                    <button class="function" onclick="appendFunction('Math.log(')">log</button>
+                    <button class="function" onclick="appendFunction('Math.exp(')">exp</button>
+                </div>
+                
+                <button class="number" onclick="appendNumber('7')">7</button>
+                <button class="number" onclick="appendNumber('8')">8</button>
+                <button class="number" onclick="appendNumber('9')">9</button>
+                <button class="operator" onclick="appendOperator('-')">-</button>
+                <button class="function" onclick="appendOperator('**')">x²</button>
+                
+                <button class="number" onclick="appendNumber('4')">4</button>
+                <button class="number" onclick="appendNumber('5')">5</button>
+                <button class="number" onclick="appendNumber('6')">6</button>
+                <button class="operator" onclick="appendOperator('+')">+</button>
+                <button class="function" onclick="appendText('(')">(</button>
+                
+                <button class="number" onclick="appendNumber('1')">1</button>
+                <button class="number" onclick="appendNumber('2')">2</button>
+                <button class="number" onclick="appendNumber('3')">3</button>
+                <button class="equals" onclick="calculate()">=</button>
+                <button class="function" onclick="appendText(')')">)</button>
+                
+                <button class="number" onclick="appendNumber('0')">0</button>
+                <button class="decimal" onclick="appendDecimal()">.</button>
+                <button class="function" onclick="appendText('Math.PI')">π</button>
+                <button class="function" onclick="appendText('Math.E')">e</button>
+                <button class="function" onclick="appendOperator('%')">%</button>
+            </div>
+        </div>
+
+        <div class="history-panel">
+            <div class="history-title">
+                계산 히스토리
+                <button class="clear-history" onclick="clearHistory()">전체 삭제</button>
+            </div>
+            <div id="historyList">
+                <div class="no-history">계산 기록이 없습니다</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentValue = '0';
+        let history = [];
+
+        function updateDisplay() {
+            display.textContent = currentValue;
+        }
+
+        function clearDisplay() {
+            currentValue = '0';
+            updateDisplay();
+        }
+
+        function deleteChar() {
+            if (currentValue.length > 1) {
+                currentValue = currentValue.slice(0, -1);
+            } else {
+                currentValue = '0';
+            }
+            updateDisplay();
+        }
+
+        function appendNumber(num) {
+            if (currentValue === '0') {
+                currentValue = num;
+            } else {
+                currentValue += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            currentValue += op;
+            updateDisplay();
+        }
+
+        function appendFunction(func) {
+            if (currentValue === '0') {
+                currentValue = func;
+            } else {
+                currentValue += func;
+            }
+            updateDisplay();
+        }
+
+        function appendText(text) {
+            if (currentValue === '0') {
+                currentValue = text;
+            } else {
+                currentValue += text;
+            }
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (!currentValue.includes('.')) {
+                currentValue += '.';
+                updateDisplay();
+            }
+        }
+
+        function calculate() {
+            try {
+                const expression = currentValue;
+                const result = eval(currentValue);
+                
+                addToHistory(expression, result);
+                
+                currentValue = String(result);
+                updateDisplay();
+            } catch (error) {
+                currentValue = 'Error';
+                updateDisplay();
+                setTimeout(() => {
+                    currentValue = '0';
+                    updateDisplay();
+                }, 1500);
+            }
+        }
+
+        function addToHistory(expression, result) {
+            const historyItem = {
+                expression: expression,
+                result: result,
+                timestamp: new Date().toLocaleTimeString('ko-KR')
+            };
+            
+            history.unshift(historyItem);
+            
+            if (history.length > 50) {
+                history = history.slice(0, 50);
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="no-history">계산 기록이 없습니다</div>';
+                return;
+            }
+            
+            historyList.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <div class="history-expression">${item.expression}</div>
+                    <div class="history-result">= ${item.result}</div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            history = [];
+            updateHistoryDisplay();
+        }
+
+        function toggleMode(mode) {
+            const buttons = document.querySelectorAll('.mode-btn');
+            const scientificButtons = document.getElementById('scientificButtons');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            if (mode === 'scientific') {
+                buttons[1].classList.add('active');
+                scientificButtons.classList.add('active');
+            } else {
+                buttons[0].classList.add('active');
+                scientificButtons.classList.remove('active');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+            else if (e.key === '.') appendDecimal();
+            else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') appendOperator(e.key);
+            else if (e.key === 'Enter') calculate();
+            else if (e.key === 'Escape') clearDisplay();
+            else if (e.key === 'Backspace') deleteChar();
+        });
+    </script>
+</body>
+</html>
